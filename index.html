@@ -579,6 +579,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <select id="activeSprinFolderSelect" title="Pindah Folder" class="px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-medium"></select>
+            <span id="ulpDupToolbarSlot"></span>
             <button id="btnAddPiketMember" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition">
               <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
               <span>+ Anggota</span>
@@ -594,6 +595,7 @@
           </div>
         </div>
       <div id="view-piket" class="p-3.5 space-y-3.5">
+        <div id="ulpDuplicateBanner" class="hidden rounded-xl bg-rose-50 border-2 border-rose-400 p-3.5 text-xs space-y-2 shadow-sm"></div>
 
         <!-- Pengaturan Periode, Nomor Sprin & TTD (Sticky saat scroll) -->
         <div id="piketStickyControls" class="sticky top-[56px] z-20 bg-slate-50/95 backdrop-blur-sm border border-slate-300 rounded-xl p-3.5 space-y-3 shadow-md">
@@ -4007,16 +4009,87 @@
 
     function populatePiketDbPersonilDropdown(satfungFilter, selectedPersonilId) {
       const sel = document.getElementById('piketDbPersonilSelect');
+      const editIdxVal = document.getElementById('piketFormIndex')?.value;
+      const editIdxNum = editIdxVal !== '' && editIdxVal !== undefined ? parseInt(editIdxVal, 10) : -1;
+      const usedNames = new Set(
+        (piketState.roster || [])
+          .filter((_, idx) => idx !== editIdxNum)
+          .map(r => normalizeBulkName(r.nama))
+          .filter(Boolean)
+      );
+      const crossMapUlp = buildGlobalSprinAssignmentMap('sprin_ulp_default');
       const activeList = allData
         .filter(d => (d.status || 'AKTIF') === 'AKTIF')
         .filter(d => !satfungFilter || d.satfung === satfungFilter)
         .sort((a, b) => a.nama.localeCompare(b.nama));
 
       sel.innerHTML = `<option value="">-- Pilih Personil (${activeList.length} anggota) --</option>` +
-        activeList.map(d => `<option value="${d.id}" ${selectedPersonilId && d.id === selectedPersonilId ? 'selected' : ''}>${escapeHtml(d.nama)} — ${escapeHtml(d.pangkat)} (${escapeHtml(d.satfung)})</option>`).join('');
+        activeList.map(d => {
+          const isSel = !!(selectedPersonilId && d.id === selectedPersonilId);
+          const inHere = !isSel && usedNames.has(normalizeBulkName(d.nama));
+          const cSt = getPersonSprinStatus(d, 'sprin_ulp_default', crossMapUlp);
+          const tag = inHere ? ' [SUDAH DI SPRIN INI]' : (cSt.inOperasi.length ? ' [🔴 SPRIN OPERASI]' : '');
+          return `<option value="${d.id}" ${isSel ? 'selected' : ''} ${inHere ? 'disabled' : ''}>${escapeHtml(d.nama)} — ${escapeHtml(d.pangkat)} (${escapeHtml(d.satfung)})${escapeHtml(tag)}</option>`;
+        }).join('');
+    }
+
+    function renderUlpDuplicateAlert() {
+      const slot = document.getElementById('ulpDupToolbarSlot');
+      const banner = document.getElementById('ulpDuplicateBanner');
+      if (!slot || !banner || !Array.isArray(piketState.roster)) return;
+
+      const groups = new Map();
+      piketState.roster.forEach((m, idx) => {
+        const k = normalizeBulkName(m.nama);
+        if (!k) return;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push({ idx, m });
+      });
+
+      const dupGroups = [];
+      let extraCount = 0;
+      groups.forEach((arr, k) => {
+        if (arr.length > 1) {
+          dupGroups.push({ key: k, entries: arr });
+          extraCount += (arr.length - 1);
+        }
+      });
+
+      if (extraCount === 0) {
+        slot.innerHTML = `<button type="button" id="btnUlpCheckDup" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i><span>Cek Dobel: Aman (0)</span></button>`;
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+      } else {
+        slot.innerHTML = `<button type="button" id="btnUlpFocusDup" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>⚠ ${extraCount} Nama Dobel Terdeteksi</span></button>`;
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-rose-800 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+              <span>PERHATIAN: Ditemukan ${extraCount} Nama Dobel di Dalam SPRIN ULP (termasuk perbedaan gelar / jabatan):</span>
+            </div>
+            <button type="button" id="btnUlpDedupeAll" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition">Hapus Semua Baris Duplikat</button>
+          </div>
+          <div class="space-y-1.5">
+            ${dupGroups.map(g => `
+              <div class="bg-white border border-rose-200 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-rose-900">${escapeHtml(g.entries[0].m.nama)}</span>
+                  <span class="text-slate-600"> — muncul <strong>${g.entries.length}x</strong>: </span>
+                  ${g.entries.map(e => `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 font-semibold text-[10px] mr-1">Baris #${e.idx + 1}: ${escapeHtml(e.m.struktural)} (${escapeHtml(e.m.fungsional)})</span>`).join('')}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${g.entries.slice(1).map(e => `<button type="button" data-piket-dblclick-edit="${e.idx}" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-[10px]">Ganti Baris #${e.idx + 1}</button>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
     }
 
     function renderPiketView() {
+      renderUlpDuplicateAlert();
       syncPiketWithPersonilDb();
       const strukSel = document.getElementById('piketFilterStruktural');
       if (strukSel) {
@@ -4081,17 +4154,28 @@
         return hay.includes(q);
       });
 
+      const ulpDupInfo = detectDuplicatesInRows(piketState.roster);
+      const ulpCrossMap = buildGlobalSprinAssignmentMap('sprin_ulp_default');
       const allFungOpts = [...new Set(piketState.roster.map(x => x.fungsional).filter(Boolean))];
       tbody.innerHTML = rows.map(({ m, idx }) => {
         const sameStrukFungs = [...new Set(piketState.roster.filter(x => x.struktural === m.struktural).map(x => x.fungsional).filter(Boolean))];
         const fungChoices = sameStrukFungs.length > 0 ? [...new Set([...sameStrukFungs, ...allFungOpts])] : allFungOpts;
+        const isDupRow = ulpDupInfo.dupNames.has(normalizeBulkName(m.nama));
+        const rCross = getPersonSprinStatus({ id: m.personilId, nama: m.nama }, 'sprin_ulp_default', ulpCrossMap);
+        const rBadges = renderSprinAssignmentBadgesHtml(rCross, true);
         return `
-        <tr draggable="true" data-drag-idx="${idx}" class="piket-drag-row hover:bg-amber-50/40 transition-colors">
+        <tr draggable="true" data-drag-idx="${idx}" class="piket-drag-row ${isDupRow ? 'bg-rose-100/80 hover:bg-rose-100' : (rCross.inOperasi.length ? 'bg-rose-50/40 hover:bg-rose-50' : 'hover:bg-amber-50/40')} transition-colors">
           <td class="py-2 px-2 text-center text-slate-400 hover:text-amber-600 cursor-grab active:cursor-grabbing select-none" title="Tahan & geser untuk memindahkan posisi baris">
             <i data-lucide="grip-vertical" class="w-4 h-4 inline"></i>
           </td>
           <td class="py-2 px-2 text-slate-500 font-medium">${idx + 1}</td>
-          <td data-piket-dblclick-edit="${idx}" title="Klik 2x (double-click) untuk membuka pop-up edit" class="py-2 px-3 font-semibold text-slate-900 hover:text-amber-700 cursor-pointer select-none">${escapeHtml(m.nama)}</td>
+          <td data-piket-dblclick-edit="${idx}" title="Klik 2x (double-click) untuk membuka pop-up edit" class="py-2 px-3 font-semibold text-slate-900 hover:text-amber-700 cursor-pointer select-none">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span>${escapeHtml(m.nama)}</span>
+              ${isDupRow ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">⚠ DOBEL</span>' : ''}
+            </div>
+            ${rBadges ? `<div class="flex flex-wrap gap-1 mt-0.5">${rBadges}</div>` : ''}
+          </td>
           <td class="py-2 px-3 text-slate-700">${escapeHtml(m.pangkat)}</td>
           <td class="py-2 px-3 font-medium text-slate-800">${formatDisplayWithHiddenPrintTag(m.struktural)}</td>
           <td class="py-2 px-3">
@@ -6956,6 +7040,14 @@
         e.preventDefault();
         const idxStr = document.getElementById('piketFormIndex').value;
         const nama = document.getElementById('piketFormNama').value.trim().toUpperCase();
+        const normNama = normalizeBulkName(nama);
+        const editIdxNum = idxStr !== '' ? parseInt(idxStr, 10) : -1;
+        const dupExistingIdx = piketState.roster.findIndex((r, i) => i !== editIdxNum && normalizeBulkName(r.nama) === normNama);
+        if (normNama && dupExistingIdx !== -1) {
+          const ex = piketState.roster[dupExistingIdx];
+          showToast(`NAMA DOBEL! ${nama} sudah ada di baris #${dupExistingIdx + 1} (${ex.struktural}) — satu nama tidak boleh masuk dua kali!`, 'error');
+          return;
+        }
         const pangkat = document.getElementById('piketFormPangkat').value.trim().toUpperCase();
         const struktural = document.getElementById('piketFormStruktural').value.trim().toUpperCase();
         const fungSelVal = document.getElementById('piketFormFungsionalSelect').value;
@@ -8194,6 +8286,39 @@
             renderCustomSprinView();
             showToast('Pengantar dikosongkan — kolom kosong akan ikut kosong saat ekspor Excel');
           });
+          return;
+        }
+        if (e.target.closest('#btnUlpCheckDup')) {
+          showToast('Aman! Tidak ada nama dobel di dalam SPRIN ULP ini.');
+          return;
+        }
+        if (e.target.closest('#btnUlpFocusDup')) {
+          const b = document.getElementById('ulpDuplicateBanner');
+          if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (e.target.closest('#btnUlpDedupeAll')) {
+          openConfirmModal('Hapus Baris Nama Dobel di SPRIN ULP', 'Hapus otomatis baris duplikat (mempertahankan baris pertama dan menghapus kemunculan kedua)?', () => {
+            const seen = new Set();
+            const before = piketState.roster.length;
+            piketState.roster = piketState.roster.filter(m => {
+              const k = normalizeBulkName(m.nama);
+              if (!k) return true;
+              if (seen.has(k)) return false;
+              seen.add(k);
+              return true;
+            });
+            const removed = before - piketState.roster.length;
+            savePiketState();
+            renderPiketView();
+            showToast(`${removed} baris nama dobel di SPRIN ULP berhasil dihapus`);
+          });
+          return;
+        }
+        const editBannerBtn = e.target.closest('#ulpDuplicateBanner [data-piket-dblclick-edit]');
+        if (editBannerBtn) {
+          const idx = parseInt(editBannerBtn.dataset.piketDblclickEdit, 10);
+          if (!isNaN(idx)) openPiketMemberModal(idx);
           return;
         }
         if (e.target.closest('#btnCsCheckDup')) {
