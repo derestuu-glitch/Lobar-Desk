@@ -1971,7 +1971,7 @@
   <!-- Toast Notification -->
     <!-- Modal Isi Bulk & Upload Excel/CSV/Spreadsheet untuk SPRIN ULP -->
   <div id="ulpBulkModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-indigo-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+    <div class="w-full max-w-6xl bg-white rounded-3xl shadow-2xl border border-indigo-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
       <!-- Header -->
       <div class="bg-gradient-to-r from-indigo-700 via-violet-700 to-cyan-600 text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3">
@@ -1979,8 +1979,8 @@
             <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold leading-tight">Isi Otomatis Nama SPRIN ULP (Upload Excel / CSV / Paste Bulk)</h3>
-            <p class="text-[11px] text-indigo-100 mt-0.5">Sistem otomatis mencocokkan nama &amp; NRP ke 844 personil aktif, memetakan slot piket #1–#60, serta cek dobel &amp; SPRIN Operasi.</p>
+            <h3 class="text-sm sm:text-base font-extrabold leading-tight">Upload Format Excel SPRIN ULP &amp; Edit Otomatis Semua Slot</h3>
+            <p class="text-[11px] text-indigo-100 mt-0.5">Mendukung format resmi 7 kolom (NO, SATFUNG/POS, REGU, NAMA, PANGKAT, NRP, KETERANGAN) — langsung membaca semua baris, mencocokkan 844 personil, dan otomatis mengedit SPRIN ULP.</p>
           </div>
         </div>
         <button type="button" id="btnCloseUlpBulkModal" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1994,20 +1994,26 @@
             <div class="space-y-2">
               <div class="font-extrabold text-indigo-950 flex items-center gap-1.5">
                 <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-600"></i>
-                <span>1. Upload File Excel / CSV / Spreadsheet</span>
+                <span>1. Upload File Excel (.xlsx) / CSV Format ULP</span>
               </div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">Upload file <strong>.xlsx</strong> (Excel / unduhan Google Sheets) atau <strong>.csv</strong> yang sudah diisi nama oleh masing-masing Satfung/Bagian.</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">Upload file <strong>Format Pengisian Nama SPRIN ULP (.xlsx / .csv)</strong>. Sistem langsung membaca seluruh baris &amp; kolom lalu otomatis mengedit SPRIN ULP.</p>
               <label class="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-white p-4 text-center transition">
                 <i data-lucide="file-up" class="w-6 h-6 text-indigo-500 mx-auto mb-1"></i>
                 <div id="ulpBulkFileLabel" class="font-bold text-indigo-800 text-xs">Klik untuk pilih file .xlsx / .csv</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">Mendukung Excel (.xlsx), CSV, &amp; TSV</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Format: NO | SATFUNG/POS | REGU | NAMA | PANGKAT | NRP | KETERANGAN</div>
                 <input id="ulpBulkFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt" class="hidden" />
               </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl w-full">
+                <input id="ulpBulkAutoApply" type="checkbox" checked class="w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500" />
+                <span>Otomatis langsung edit &amp; simpan semua ke SPRIN ULP saat file diupload</span>
+              </label>
             </div>
-            <div class="pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[10px] text-slate-500">Butuh format kosong offline?</span>
-              <button type="button" id="btnDownloadUlpTemplateCsv" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-[11px] transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Unduh Format CSV (60 Slot)</span>
+            <div class="pt-2 border-t border-indigo-200/70 flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btnDownloadUlpTemplateXlsxEmpty" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-[11px] transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Format Kosong (.xlsx)</span>
+              </button>
+              <button type="button" id="btnDownloadUlpTemplateXlsxFilled" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>Export Data Saat Ini (.xlsx)</span>
               </button>
             </div>
           </div>
@@ -2020,14 +2026,14 @@
               </div>
               <button type="button" id="btnClearUlpBulkText" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600">Bersihkan</button>
             </div>
-            <textarea id="ulpBulkTextarea" rows="6" placeholder="Tempel (Ctrl+V) langsung baris dari Google Sheets / Excel (kolom NO, SATFUNG, REGU, NAMA) atau daftar nama biasa dari WhatsApp...&#10;Contoh:&#10;31	SAT LANTAS	PIKET LAKA REGU I	BUDI SANTOSO&#10;32	SAT LANTAS	PIKET LAKA REGU I	LALU SURYA ATMAJA" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-mono text-[11px] focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+            <textarea id="ulpBulkTextarea" rows="6" placeholder="Tempel (Ctrl+V) langsung dari Google Sheets / Excel (NO, SATFUNG/POS, REGU, NAMA, PANGKAT, NRP, KETERANGAN) atau daftar nama dari WhatsApp...&#10;Contoh:&#10;31	SAT LANTAS	PIKET LAKA REGU I	BUDI SANTOSO	BRIPKA	88010203	-" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-mono text-[11px] focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-700">
                 <input id="ulpBulkOnlyFilled" type="checkbox" checked class="w-4 h-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500" />
-                <span>Hanya update slot yang ada namanya (slot lain tetap aman)</span>
+                <span>Pertahankan nama lama pada baris kosong (hanya ganti yang diisi)</span>
               </label>
               <button type="button" id="btnProcessUlpBulk" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-extrabold text-xs shadow-md transition">
-                <i data-lucide="sparkles" class="w-4 h-4"></i><span>Cocokkan Otomatis ke 844 Personil</span>
+                <i data-lucide="sparkles" class="w-4 h-4"></i><span>Baca &amp; Proses Otomatis</span>
               </button>
             </div>
           </div>
@@ -2041,8 +2047,8 @@
               <thead class="sticky top-0 bg-slate-900 text-white z-10">
                 <tr>
                   <th class="py-2 px-2.5 text-left">Slot ULP Tujuan</th>
-                  <th class="py-2 px-2.5 text-left">Input Asli (Excel/Paste)</th>
-                  <th class="py-2 px-2.5 text-left">Hasil Pencocokan Otomatis (Database 844 Personil)</th>
+                  <th class="py-2 px-2.5 text-left">Data File (Satfung / Regu / Nama / Ket)</th>
+                  <th class="py-2 px-2.5 text-left">Hasil Pencocokan Otomatis (844 Personil)</th>
                   <th class="py-2 px-2.5 text-center">Status / Peringatan</th>
                   <th class="py-2 px-2 text-center">Hapus</th>
                 </tr>
@@ -2055,11 +2061,11 @@
 
       <!-- Footer -->
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <span class="text-[11px] text-slate-500">Tip: Jika nama sedikit typo, pilih rekomendasi personil yang benar di dropdown sebelum klik Terapkan.</span>
+        <span class="text-[11px] text-slate-500">Semua kolom (Satfung/Pos, Regu, Nama, Pangkat, Keterangan) dibaca otomatis. Ubah dropdown jika perlu koreksi typo lalu klik Terapkan.</span>
         <div class="flex items-center gap-2">
-          <button type="button" id="btnCancelUlpBulk" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs">Batal</button>
+          <button type="button" id="btnCancelUlpBulk" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs">Tutup</button>
           <button type="button" id="btnApplyUlpBulk" disabled class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-xs shadow-md transition flex items-center gap-1.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Terapkan ke SPRIN ULP</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Terapkan / Simpan Perubahan</span>
           </button>
         </div>
       </div>
@@ -5628,6 +5634,20 @@
         throw new Error("Library JSZip belum siap, coba beberapa detik lagi.");
       }
       const arrayBuf = await file.arrayBuffer();
+      // Auto-detect Format Pengisian Nama SPRIN ULP (7-column table) and auto-edit everything!
+      try {
+        const probeRows = await parseUploadedXlsxToRows(arrayBuf);
+        const isFormatIsianUlp = probeRows.slice(0, 6).some(r => {
+          const u = r.map(c => String(c || '').toUpperCase().trim());
+          return u.some(c => c.includes('NAMA PERSONIL')) && u.some(c => c.includes('SATFUNG') || c.includes('REGU'));
+        });
+        if (isFormatIsianUlp) {
+          const res = processUlpBulkMatrix(probeRows, { autoApply: true, silentToast: true });
+          if (res && res.applyStats) {
+            return res.applyStats.updatedSlots || res.applyStats.totalRead;
+          }
+        }
+      } catch (probeErr) { console.warn('Probe Format Isian ULP dilewati:', probeErr); }
       const bytes = new Uint8Array(arrayBuf);
       const zip = await JSZip.loadAsync(bytes);
       const parser = new DOMParser();
@@ -10371,6 +10391,7 @@
       }
 
       async function parseUploadedXlsxToRows(arrayBuffer) {
+        if (typeof JSZip === 'undefined') throw new Error('Library JSZip belum siap.');
         const zip = await JSZip.loadAsync(arrayBuffer);
         const parser = new DOMParser();
         const shared = [];
@@ -10382,8 +10403,39 @@
             shared.push(txt);
           });
         }
-        const sFile = zip.file('xl/worksheets/sheet1.xml') || Object.values(zip.files).find(f => /^xl\/worksheets\/sheet\d+\.xml$/i.test(f.name));
+
+        // Resolve exact sheet target via workbook.xml + workbook.xml.rels (prioritize FORMAT ISIAN SPRIN ULP)
+        let targetSheetPath = null;
+        try {
+          const wbFile = zip.file('xl/workbook.xml');
+          const relsFile = zip.file('xl/_rels/workbook.xml.rels');
+          if (wbFile && relsFile) {
+            const wbDoc = parser.parseFromString(await wbFile.async('string'), 'application/xml');
+            const relsDoc = parser.parseFromString(await relsFile.async('string'), 'application/xml');
+            const relMap = {};
+            Array.from(relsDoc.getElementsByTagName('*')).filter(e => e.localName === 'Relationship').forEach(rel => {
+              const id = rel.getAttribute('Id');
+              const tgt = rel.getAttribute('Target') || '';
+              if (id && tgt) relMap[id] = tgt.startsWith('/') ? tgt.slice(1) : (tgt.startsWith('xl/') ? tgt : 'xl/' + tgt);
+            });
+            const sheets = Array.from(wbDoc.getElementsByTagName('*')).filter(e => e.localName === 'sheet').map(sh => {
+              const nm = (sh.getAttribute('name') || '').trim();
+              const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
+              return { name: nm, upper: nm.toUpperCase(), path: relMap[rid] || '' };
+            }).filter(s => s.path && zip.file(s.path));
+
+            const pref = sheets.find(s => s.upper.includes('FORMAT') || s.upper.includes('ISIAN') || s.upper.includes('ULP') || s.upper.includes('SPRIN') || s.upper.includes('ROSTER'))
+              || sheets.find(s => !s.upper.includes('PETUNJUK'))
+              || sheets[0];
+            if (pref) targetSheetPath = pref.path;
+          }
+        } catch (e) { console.warn('Fallback sheet detection:', e); }
+
+        const sFile = (targetSheetPath && zip.file(targetSheetPath))
+          || zip.file('xl/worksheets/sheet1.xml')
+          || Object.values(zip.files).find(f => /^xl\/worksheets\/sheet\d+\.xml$/i.test(f.name));
         if (!sFile) return [];
+
         const sDoc = parser.parseFromString(await sFile.async('string'), 'application/xml');
         const rows = [];
         Array.from(sDoc.getElementsByTagName('*')).filter(e => e.localName === 'row').forEach(rEl => {
@@ -10399,9 +10451,14 @@
               val = vEl ? (shared[parseInt(vEl.textContent || '0', 10)] || '') : '';
             } else if (t === 'inlineStr') {
               val = Array.from(cEl.getElementsByTagName('*')).filter(x => x.localName === 't').map(x => x.textContent || '').join('');
-            } else {
+            } else if (t === 'str' || t === 'b' || t === 'e') {
               const vEl = Array.from(cEl.children).find(x => x.localName === 'v');
               val = vEl ? (vEl.textContent || '') : '';
+            } else {
+              const vEl = Array.from(cEl.children).find(x => x.localName === 'v');
+              let rawNum = vEl ? String(vEl.textContent || '').trim() : '';
+              if (/^\d+\.0+$/.test(rawNum)) rawNum = rawNum.replace(/\.0+$/, '');
+              val = rawNum;
             }
             rowArr[cIdx] = String(val || '').trim();
           });
@@ -10444,25 +10501,135 @@
         return { best, score: scored[0] ? scored[0].sc : 0, candidates: top };
       }
 
-      function processUlpBulkMatrix(rowsMatrix) {
+      function isSummaryFooterRow(cols, noCol, satCol, reguCol, nameCol) {
+        const joinedUpper = cols.map(c => String(c || '').toUpperCase().trim()).join(' ');
+        if (joinedUpper.includes('TOTAL PERSONIL') || joinedUpper.includes('SISA KOSONG:') || joinedUpper.includes('JUMLAH PERSONIL')) return true;
+        const noVal = noCol !== -1 ? String(cols[noCol] || '').trim() : '';
+        const reguVal = reguCol !== -1 ? String(cols[reguCol] || '').toUpperCase().trim() : '';
+        const satVal = satCol !== -1 ? String(cols[satCol] || '').toUpperCase().trim() : '';
+        const nameVal = nameCol !== -1 ? String(cols[nameCol] || '').trim() : '';
+        if (!noVal && (reguVal.startsWith('TOTAL') || satVal.startsWith('TOTAL'))) return true;
+        if (!noVal && !satVal && /^\d+$/.test(nameVal)) return true;
+        return false;
+      }
+
+      function applyUlpBulkItemsToRoster(items, opts = {}) {
+        const onlyFilled = opts.onlyFilled !== undefined ? opts.onlyFilled : (document.getElementById('ulpBulkOnlyFilled')?.checked ?? true);
+        if (!Array.isArray(piketState.roster)) piketState.roster = [];
+        const roster = piketState.roster;
+        let updatedSlots = 0, matchedNames = 0, manualNames = 0, structEdited = 0;
+        const usedNames = new Set();
+
+        for (const it of items) {
+          let idx = it.targetIdx;
+          if (idx < 0) continue;
+
+          // Automatically extend roster if uploaded file has more rows than current roster
+          while (roster.length <= idx) {
+            const newId = roster.length + 1;
+            roster.push({
+              id: newId,
+              nama: '',
+              pangkat: '',
+              struktural: it.satfung || 'SATFUNG',
+              fungsional: it.regu || 'PIKET',
+              mode: 'PLC',
+              startCode: 'P',
+              ket: ''
+            });
+          }
+
+          const cur = { ...roster[idx] };
+          let changed = false;
+
+          // Always sync SATFUNG / POS, REGU / FUNGSIONAL PIKET, and KETERANGAN when present in file
+          if (it.satfung && it.satfung !== cur.struktural) {
+            cur.struktural = it.satfung;
+            structEdited++;
+            changed = true;
+          }
+          if (it.regu && it.regu !== cur.fungsional) {
+            cur.fungsional = it.regu;
+            structEdited++;
+            changed = true;
+          }
+          if (it.hasKetCol && it.ket !== undefined && (it.ket !== '' || !onlyFilled)) {
+            if (cur.ket !== it.ket) {
+              cur.ket = it.ket;
+              changed = true;
+            }
+          }
+
+          // Update personil name / pangkat / id
+          const p = it.matchedId ? allData.find(x => x.id === it.matchedId) : null;
+          if (p) {
+            const norm = normalizeBulkName(p.nama);
+            if (!usedNames.has(norm)) {
+              usedNames.add(norm);
+              cur.nama = p.nama;
+              cur.pangkat = p.pangkat || it.pangkatInput || cur.pangkat || '';
+              cur.personilId = p.id;
+              matchedNames++;
+              changed = true;
+            }
+          } else if (it.rawInput && !/^(-|isi nama.*|contoh.*)$/i.test(it.rawInput)) {
+            const cleanManual = it.rawInput.toUpperCase();
+            const norm = normalizeBulkName(cleanManual);
+            if (!usedNames.has(norm)) {
+              usedNames.add(norm);
+              cur.nama = cleanManual;
+              if (it.pangkatInput) cur.pangkat = it.pangkatInput.toUpperCase();
+              delete cur.personilId;
+              manualNames++;
+              changed = true;
+            }
+          } else if (!onlyFilled) {
+            // Explicitly clear name/pangkat on blank row when user unchecked "Pertahankan nama lama"
+            cur.nama = '';
+            cur.pangkat = it.pangkatInput ? it.pangkatInput.toUpperCase() : '';
+            delete cur.personilId;
+            changed = true;
+          }
+
+          if (changed) {
+            roster[idx] = cur;
+            updatedSlots++;
+          }
+        }
+
+        if (updatedSlots > 0 || items.length > 0) {
+          savePiketState();
+          renderPiketView();
+          if (typeof renderSprinDocPreview === 'function') {
+            try { renderSprinDocPreview(); } catch (_) {}
+          }
+        }
+        return { updatedSlots, matchedNames, manualNames, structEdited, totalRead: items.length };
+      }
+
+      function processUlpBulkMatrix(rowsMatrix, opts = {}) {
         const roster = Array.isArray(piketState.roster) ? piketState.roster : [];
         if (!rowsMatrix || rowsMatrix.length === 0) {
-          showToast('Tidak ada data nama yang terbaca', 'error');
-          return;
+          showToast('Tidak ada data yang terbaca dari file/teks tersebut', 'error');
+          return null;
         }
-        // Detect header row & column indices
-        let nameCol = -1, noCol = -1, nrpCol = -1, satCol = -1, reguCol = -1;
+        // Detect header row & all 7 official columns
+        let nameCol = -1, noCol = -1, nrpCol = -1, satCol = -1, reguCol = -1, pangkatCol = -1, ketCol = -1;
         let startRow = 0;
-        for (let r = 0; r < Math.min(6, rowsMatrix.length); r++) {
+        let isStructuredFormat = false;
+        for (let r = 0; r < Math.min(8, rowsMatrix.length); r++) {
           const upper = rowsMatrix[r].map(c => String(c || '').toUpperCase().trim());
           const ni = upper.findIndex(c => c.includes('NAMA'));
           if (ni !== -1) {
             nameCol = ni;
-            noCol = upper.findIndex(c => c === 'NO' || c === 'SLOT' || c.startsWith('NO '));
+            noCol = upper.findIndex(c => c === 'NO' || c === 'NO.' || c === 'SLOT' || c.startsWith('NO '));
             nrpCol = upper.findIndex(c => c.includes('NRP'));
             satCol = upper.findIndex(c => c.includes('SATFUNG') || c.includes('STRUKTURAL') || c.includes('POS'));
             reguCol = upper.findIndex(c => c.includes('REGU') || c.includes('FUNGSIONAL'));
+            pangkatCol = upper.findIndex(c => c.includes('PANGKAT'));
+            ketCol = upper.findIndex(c => c.includes('KETERANGAN') || c === 'KET');
             startRow = r + 1;
+            isStructuredFormat = true;
             break;
           }
         }
@@ -10472,41 +10639,57 @@
         for (let r = startRow; r < rowsMatrix.length; r++) {
           const cols = rowsMatrix[r];
           if (!cols || !cols.some(x => String(x || '').trim())) continue;
+          if (isSummaryFooterRow(cols, noCol, satCol, reguCol, nameCol)) continue;
 
-          let rawName = '', rawNrp = '', targetIdx = -1, slotHint = '';
-          if (nameCol !== -1) {
+          let rawName = '', rawNrp = '', rawPangkat = '', rawSatfung = '', rawRegu = '', rawKet = '', targetIdx = -1;
+          if (isStructuredFormat) {
             rawName = String(cols[nameCol] || '').trim();
             rawNrp = nrpCol !== -1 ? String(cols[nrpCol] || '').trim() : '';
+            rawPangkat = pangkatCol !== -1 ? String(cols[pangkatCol] || '').trim() : '';
+            rawSatfung = satCol !== -1 ? String(cols[satCol] || '').trim() : '';
+            rawRegu = reguCol !== -1 ? String(cols[reguCol] || '').trim() : '';
+            rawKet = ketCol !== -1 ? String(cols[ketCol] || '').trim() : '';
             const rawNo = noCol !== -1 ? parseInt(String(cols[noCol] || '').replace(/\D/g, ''), 10) : NaN;
-            if (!isNaN(rawNo) && rawNo >= 1 && rawNo <= roster.length) targetIdx = rawNo - 1;
-            slotHint = [satCol !== -1 ? cols[satCol] : '', reguCol !== -1 ? cols[reguCol] : ''].filter(Boolean).join(' • ');
-          } else if (cols.length >= 4 && /^\d{1,2}$/.test(String(cols[0] || '').trim())) {
-            // Standard 4+ column paste without header: NO | SATFUNG | REGU | NAMA | (PANGKAT) | (NRP)
+            if (!isNaN(rawNo) && rawNo >= 1) targetIdx = rawNo - 1;
+          } else if (cols.length >= 4 && /^\d{1,3}$/.test(String(cols[0] || '').trim())) {
+            // 4-7 column paste without header: NO | SATFUNG | REGU | NAMA | (PANGKAT) | (NRP) | (KET)
             const rawNo = parseInt(cols[0], 10);
-            if (rawNo >= 1 && rawNo <= roster.length) targetIdx = rawNo - 1;
-            slotHint = [cols[1], cols[2]].filter(Boolean).join(' • ');
+            if (rawNo >= 1) targetIdx = rawNo - 1;
+            rawSatfung = String(cols[1] || '').trim();
+            rawRegu = String(cols[2] || '').trim();
             rawName = String(cols[3] || '').trim();
-            rawNrp = String(cols[5] || cols[4] || '').trim();
+            rawPangkat = String(cols[4] || '').trim();
+            rawNrp = String(cols[5] || '').trim();
+            rawKet = String(cols[6] || '').trim();
+            ketCol = cols.length >= 7 ? 6 : -1;
           } else {
-            // Plain line / WhatsApp paste
             const joined = cols.filter(Boolean).join(' ').trim();
             if (/^(NO|NAMA|FORMAT|PETUNJUK|TOTAL)/i.test(joined)) continue;
             rawName = joined;
           }
 
-          // Skip blank name rows (so Satfung who only fills 6 slots doesn't wipe the other 54 slots!)
-          if (!rawName || /^(-|isi nama.*|contoh.*)$/i.test(rawName)) continue;
+          const hasName = Boolean(rawName && !/^(-|isi nama.*|contoh.*)$/i.test(rawName));
+          const hasStruct = Boolean(rawSatfung || rawRegu || rawKet);
+          if (!hasName && !hasStruct) continue;
 
           if (targetIdx === -1) {
-            targetIdx = Math.min(seqSlot, Math.max(0, roster.length - 1));
+            targetIdx = seqSlot;
             seqSlot++;
+          } else {
+            seqSlot = Math.max(seqSlot, targetIdx + 1);
           }
-          const mRes = matchPersonilForUlp(rawName, rawNrp);
+
+          const mRes = hasName ? matchPersonilForUlp(rawName, rawNrp) : { best: null, score: 0, candidates: [] };
           results.push({
             targetIdx,
-            rawInput: rawName,
+            rawInput: hasName ? rawName : '',
+            pangkatInput: rawPangkat,
             nrpHint: rawNrp,
-            slotHint,
+            satfung: rawSatfung,
+            regu: rawRegu,
+            ket: rawKet,
+            hasKetCol: ketCol !== -1,
+            slotHint: [rawSatfung, rawRegu].filter(Boolean).join(' • '),
             matchedId: mRes.best ? mRes.best.id : '',
             score: mRes.score,
             candidates: mRes.candidates
@@ -10514,14 +10697,27 @@
         }
 
         if (results.length === 0) {
-          showToast('Belum ada nama personil yang terisi di file/teks tersebut', 'error');
-          return;
+          showToast('Tidak ditemukan baris data SPRIN ULP pada file/teks tersebut', 'error');
+          return null;
         }
+
         ulpBulkDraftItems = results;
-        renderUlpBulkPreview();
+        const autoApply = opts.autoApply !== undefined ? opts.autoApply : (document.getElementById('ulpBulkAutoApply')?.checked ?? true);
+        let applyStats = null;
+        if (autoApply) {
+          applyStats = applyUlpBulkItemsToRoster(ulpBulkDraftItems, opts);
+          if (!opts.silentToast) {
+            const msg = applyStats.matchedNames + applyStats.manualNames > 0
+              ? `Otomatis membaca ${applyStats.totalRead} baris & memperbarui ${applyStats.updatedSlots} slot SPRIN ULP (${applyStats.matchedNames} cocok 844 personil${applyStats.manualNames ? `, ${applyStats.manualNames} manual` : ''})!`
+              : `Format terbaca (${applyStats.totalRead} baris slot ULP). Isi kolom NAMA PERSONIL di Excel untuk mengisi nama otomatis.`;
+            showToast(msg);
+          }
+        }
+        renderUlpBulkPreview(applyStats);
+        return { results, applyStats };
       }
 
-      function renderUlpBulkPreview() {
+      function renderUlpBulkPreview(autoAppliedStats = null) {
         const sec = document.getElementById('ulpBulkPreviewSection');
         const tbody = document.getElementById('ulpBulkPreviewBody');
         const sumBar = document.getElementById('ulpBulkSummaryBar');
@@ -10532,88 +10728,213 @@
         const roster = piketState.roster || [];
         const activeList = allData.filter(d => (d.status || 'AKTIF') === 'AKTIF').sort((a, b) => a.nama.localeCompare(b.nama));
 
-        // Detect duplicates inside the draft itself
         const seenNorm = new Map();
         ulpBulkDraftItems.forEach((it, idx) => {
-          const p = activeList.find(x => x.id === it.matchedId);
+          const p = it.matchedId ? activeList.find(x => x.id === it.matchedId) : null;
           const norm = normalizeBulkName(p ? p.nama : it.rawInput);
           if (!norm) return;
           if (!seenNorm.has(norm)) seenNorm.set(norm, []);
           seenNorm.get(norm).push(idx);
         });
 
-        let matchedCnt = 0, dupCnt = 0, opsCnt = 0;
+        let matchedCnt = 0, manualCnt = 0, emptyCnt = 0, dupCnt = 0, opsCnt = 0;
         tbody.innerHTML = ulpBulkDraftItems.map((it, idx) => {
-          const p = activeList.find(x => x.id === it.matchedId);
+          const p = it.matchedId ? activeList.find(x => x.id === it.matchedId) : null;
+          const hasName = Boolean(it.rawInput);
           if (p) matchedCnt++;
+          else if (hasName) manualCnt++;
+          else emptyCnt++;
+
           const norm = normalizeBulkName(p ? p.nama : it.rawInput);
-          const isDup = norm && (seenNorm.get(norm)?.length || 0) > 1;
+          const isDup = Boolean(norm && (seenNorm.get(norm)?.length || 0) > 1);
           if (isDup) dupCnt++;
           const assigns = p && typeof getPersonAssignments === 'function' ? getPersonAssignments(p.nama, 'sprin_ulp_default') : [];
           const hasOps = assigns.some(a => a.isOps);
           if (hasOps) opsCnt++;
 
-          const slotOpts = roster.map((r, rIdx) => `<option value="${rIdx}" ${rIdx === it.targetIdx ? 'selected' : ''}>#${rIdx + 1} — ${escapeHtml(r.struktural)} (${escapeHtml(r.fungsional)})</option>`).join('');
+          const maxSlot = Math.max(roster.length, it.targetIdx + 1);
+          const slotOpts = Array.from({ length: maxSlot }, (_, rIdx) => {
+            const r = roster[rIdx];
+            const lbl = r ? `${r.struktural} (${r.fungsional})` : `${it.satfung || 'Slot Baru'} (${it.regu || '-'})`;
+            return `<option value="${rIdx}" ${rIdx === it.targetIdx ? 'selected' : ''}>#${rIdx + 1} — ${escapeHtml(lbl)}</option>`;
+          }).join('');
+
           const candSet = new Set((it.candidates || []).map(c => c.id));
           const persOpts = [
-            `<option value="">-- Pilih Manual / Tidak Cocok --</option>`,
+            `<option value="">${hasName ? '-- Simpan Teks Manual / Pilih dari DB --' : '-- Slot Kosong (Pertahankan Nama Lama) --'}</option>`,
             ...(it.candidates || []).map(c => `<option value="${c.id}" ${c.id === it.matchedId ? 'selected' : ''}>★ ${escapeHtml(c.pangkat)} ${escapeHtml(c.nama)} (${escapeHtml(c.satfung)})</option>`),
-            `<option disabled>──────── Semua Personil ────────</option>`,
+            `<option disabled>──────── Semua 844 Personil ────────</option>`,
             ...activeList.filter(x => !candSet.has(x.id)).map(c => `<option value="${c.id}" ${c.id === it.matchedId ? 'selected' : ''}>${escapeHtml(c.pangkat)} ${escapeHtml(c.nama)} (${escapeHtml(c.satfung)})</option>`)
           ].join('');
 
+          const rowBg = isDup ? 'bg-rose-50/80' : (p ? 'hover:bg-slate-50' : (hasName ? 'bg-amber-50/70' : 'bg-slate-50/50 text-slate-500'));
+          const statusBadge = p
+            ? '<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">✓ Cocok DB</span>'
+            : (hasName
+              ? '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">✎ Teks Manual</span>'
+              : '<span class="inline-block px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold text-[10px]">○ Nama Kosong</span>');
+
           return `
-            <tr class="${isDup ? 'bg-rose-50/80' : (p ? 'hover:bg-slate-50' : 'bg-amber-50/70')}">
+            <tr class="${rowBg}">
               <td class="p-2 min-w-[200px]">
                 <select data-ulp-bulk-slot="${idx}" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px] font-semibold">${slotOpts}</select>
               </td>
               <td class="p-2">
-                <div class="font-bold text-slate-800">${escapeHtml(it.rawInput)}</div>
-                ${it.slotHint ? `<div class="text-[10px] text-slate-400">${escapeHtml(it.slotHint)}</div>` : ''}
+                <div class="font-bold text-slate-800">${hasName ? escapeHtml(it.rawInput) : '<span class="italic text-slate-400">(kolom nama kosong)</span>'}${it.pangkatInput ? ` <span class="text-[10px] font-semibold text-indigo-700">[${escapeHtml(it.pangkatInput)}]</span>` : ''}</div>
+                ${it.slotHint ? `<div class="text-[10px] text-slate-500">${escapeHtml(it.slotHint)}</div>` : ''}
+                ${it.ket ? `<div class="text-[10px] text-cyan-700">Ket: ${escapeHtml(it.ket)}</div>` : ''}
               </td>
               <td class="p-2 min-w-[250px]">
-                <select data-ulp-bulk-pers="${idx}" class="w-full px-2 py-1 border ${p ? 'border-emerald-300 bg-emerald-50/40' : 'border-amber-400 bg-amber-50'} rounded-lg text-[11px] font-bold">${persOpts}</select>
+                <select data-ulp-bulk-pers="${idx}" class="w-full px-2 py-1 border ${p ? 'border-emerald-300 bg-emerald-50/40' : (hasName ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white')} rounded-lg text-[11px] font-bold">${persOpts}</select>
               </td>
               <td class="p-2 text-center whitespace-nowrap space-y-1">
-                ${p ? '<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Cocok</span>' : '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Cek Manual</span>'}
+                ${statusBadge}
                 ${isDup ? '<div class="inline-block px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[10px]">⚠ DOBEL</div>' : ''}
                 ${hasOps ? '<div class="inline-block px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[10px]">🔴 OPS</div>' : ''}
               </td>
               <td class="p-2 text-center">
-                <button type="button" data-ulp-bulk-del="${idx}" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-ulp-bulk-del="${idx}" class="p-1 rounded-lg hover:bg-rose-100 text-rose-600" title="Hapus baris"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </td>
             </tr>
           `;
         }).join('');
 
         sumBar.innerHTML = `
-          <div class="flex flex-wrap items-center gap-2 font-bold">
-            <span class="text-emerald-800">✓ ${matchedCnt} / ${ulpBulkDraftItems.length} Nama Cocok Otomatis</span>
-            ${dupCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">⚠ ${dupCnt} Baris Nama Dobel</span>` : '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]">Anti-Dobel: Aman</span>'}
-            ${opsCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px]">🔴 ${opsCnt} Terlibat SPRIN Operasi</span>` : ''}
+          <div class="flex flex-wrap items-center gap-2">
+            ${autoAppliedStats ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-extrabold">✓ Otomatis Diterapkan (${autoAppliedStats.updatedSlots} slot diperbarui)</span>` : ''}
+            <span class="font-extrabold text-emerald-900">Terbaca: ${ulpBulkDraftItems.length} baris</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 font-bold">Cocok DB: ${matchedCnt}</span>
+            ${manualCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-bold">Manual: ${manualCnt}</span>` : ''}
+            ${emptyCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Kosong: ${emptyCnt}</span>` : ''}
+            ${dupCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold">⚠ Dobel: ${dupCnt}</span>` : ''}
+            ${opsCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-700 text-white font-bold">🔴 Bentrok OPS: ${opsCnt}</span>` : ''}
           </div>
-          <span class="text-[11px] text-slate-600">Siap diterapkan ke SPRIN ULP</span>
+          <span class="text-[11px] text-emerald-800">${autoAppliedStats ? 'Tabel SPRIN ULP sudah langsung terupdate di latar belakang.' : 'Klik Terapkan untuk menyimpan ke SPRIN ULP.'}</span>
         `;
-        if (applyBtn) applyBtn.disabled = matchedCnt === 0;
+        if (applyBtn) applyBtn.disabled = ulpBulkDraftItems.length === 0;
         lucide.createIcons();
       }
 
-      function downloadUlpFormatCsv() {
-        const roster = piketState.roster || INITIAL_PIKET_ROSTER;
-        const header = ['NO', 'SATFUNG / POS', 'REGU / FUNGSIONAL PIKET', 'NAMA PERSONIL (ISI DI SINI)', 'PANGKAT (OPSIONAL)', 'NRP (OPSIONAL)', 'KETERANGAN'];
-        const lines = [header.join(',')];
-        roster.forEach((r, i) => {
-          const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
-          lines.push([i + 1, esc(r.struktural), esc(r.fungsional), '""', '""', '""', '""'].join(','));
+      async function downloadUlpFormatXlsx(includeCurrentData) {
+        if (typeof JSZip === 'undefined') {
+          showToast('Library JSZip belum siap, coba beberapa detik lagi.', 'error');
+          return;
+        }
+        const roster = (piketState.roster && piketState.roster.length > 0) ? piketState.roster : INITIAL_PIKET_ROSTER;
+        const xmlEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+
+        const headers = ['NO', 'SATFUNG / POS', 'REGU / FUNGSIONAL PIKET', 'NAMA PERSONIL (ISI DI SINI)', 'PANGKAT', 'NRP (OPSIONAL)', 'KETERANGAN'];
+        let rowsXml = `<row r="1" ht="28" customHeight="1">` + headers.map((h, i) => `<c r="${colName(i + 1)}1" s="1" t="inlineStr"><is><t>${xmlEsc(h)}</t></is></c>`).join('') + `</row>`;
+
+        roster.forEach((r, idx) => {
+          const rNum = idx + 2;
+          const pMatch = includeCurrentData ? allData.find(x => x.id === r.personilId || normalizeBulkName(x.nama) === normalizeBulkName(r.nama)) : null;
+          const namaVal = includeCurrentData ? (r.nama || '') : '';
+          const pangkatVal = includeCurrentData ? (r.pangkat || (pMatch ? pMatch.pangkat : '') || '') : '';
+          const nrpVal = includeCurrentData ? (pMatch ? (pMatch.nrp || '') : '') : '';
+          const ketVal = includeCurrentData ? (r.ket || '') : '';
+          const st = (idx % 2 === 1) ? 3 : 2;
+          rowsXml += `<row r="${rNum}" ht="20" customHeight="1">`
+            + `<c r="A${rNum}" s="${st}"><v>${idx + 1}</v></c>`
+            + `<c r="B${rNum}" s="${st}" t="inlineStr"><is><t>${xmlEsc(r.struktural || '')}</t></is></c>`
+            + `<c r="C${rNum}" s="${st}" t="inlineStr"><is><t>${xmlEsc(r.fungsional || '')}</t></is></c>`
+            + `<c r="D${rNum}" s="${st}" t="inlineStr"><is><t>${xmlEsc(namaVal)}</t></is></c>`
+            + `<c r="E${rNum}" s="${st}" t="inlineStr"><is><t>${xmlEsc(pangkatVal)}</t></is></c>`
+            + `<c r="F${rNum}" s="${st}" t="inlineStr"><is><t>${xmlEsc(nrpVal)}</t></is></c>`
+            + `<c r="G${rNum}" s="${st}" t="inlineStr"><is><t>${xmlEsc(ketVal)}</t></is></c>`
+            + `</row>`;
         });
-        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+
+        const lastDataRow = roster.length + 1;
+        const sumRow = roster.length + 2;
+        rowsXml += `<row r="${sumRow}" ht="22" customHeight="1">`
+          + `<c r="A${sumRow}" s="4"/><c r="B${sumRow}" s="4"/>`
+          + `<c r="C${sumRow}" s="4" t="inlineStr"><is><t>TOTAL PERSONIL TERISI</t></is></c>`
+          + `<c r="D${sumRow}" s="4"><f>COUNTA(D2:D${lastDataRow})</f><v>${includeCurrentData ? roster.filter(x => x.nama).length : 0}</v></c>`
+          + `<c r="E${sumRow}" s="4"/><c r="F${sumRow}" s="4"/>`
+          + `<c r="G${sumRow}" s="4" t="inlineStr"><is><t>Total slot: ${roster.length}</t></is></c>`
+          + `</row>`;
+
+        const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <cols>
+    <col min="1" max="1" width="7" customWidth="1"/>
+    <col min="2" max="2" width="24" customWidth="1"/>
+    <col min="3" max="3" width="30" customWidth="1"/>
+    <col min="4" max="4" width="34" customWidth="1"/>
+    <col min="5" max="5" width="18" customWidth="1"/>
+    <col min="6" max="6" width="18" customWidth="1"/>
+    <col min="7" max="7" width="30" customWidth="1"/>
+  </cols>
+  <sheetData>${rowsXml}</sheetData>
+</worksheet>`;
+
+        const guideRows = [
+          ['LANGKAH', 'PELAKSANA', 'KETERANGAN'],
+          ['Langkah 1', 'Operator Satfung / Pos', 'Isi kolom D (NAMA PERSONIL) pada tab FORMAT ISIAN SPRIN ULP sesuai baris SATFUNG/POS dan REGU masing-masing. Anda juga dapat mengedit SATFUNG/POS, REGU, PANGKAT, NRP, atau KETERANGAN jika ada perubahan.'],
+          ['Langkah 2', 'Operator Satfung / Pos', 'Mengisi NRP (kolom F) sangat disarankan jika ada nama personil yang mirip agar pencocokan otomatis ke 844 personil aktif 100% akurat.'],
+          ['Langkah 3', 'Admin Bag Ops / SDM', 'Buka LobarDesk > Tugas & SPRIN > SPRIN ULP > klik "Isi Bulk / Upload Excel & CSV" atau "Import Excel", lalu pilih file .xlsx ini. Sistem langsung membaca seluruh baris & otomatis mengedit SPRIN ULP.']
+        ];
+        const sheet2Rows = guideRows.map((gr, rIdx) => {
+          const rn = rIdx + 1;
+          const st = rIdx === 0 ? 1 : 2;
+          return `<row r="${rn}" ht="${rIdx === 0 ? 24 : 36}" customHeight="1">` + gr.map((c, ci) => `<c r="${colName(ci + 1)}${rn}" s="${st}" t="inlineStr"><is><t>${xmlEsc(c)}</t></is></c>`).join('') + `</row>`;
+        }).join('');
+        const sheet2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="85" customWidth="1"/></cols>
+  <sheetData>${sheet2Rows}</sheetData>
+</worksheet>`;
+
+        const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="10"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF1E293B"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="5">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="5">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+        const zip = new JSZip();
+        zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+        zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+        zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="FORMAT ISIAN SPRIN ULP" sheetId="1" r:id="rId1"/><sheet name="PETUNJUK PENGISIAN" sheetId="2" r:id="rId2"/></sheets></workbook>`);
+        zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+        zip.file('xl/styles.xml', stylesXml);
+        zip.file('xl/worksheets/sheet1.xml', sheet1Xml);
+        zip.file('xl/worksheets/sheet2.xml', sheet2Xml);
+
+        const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'FORMAT_ISIAN_NAMA_SPRIN_ULP_POLRES_LOBAR.csv';
+        a.download = includeCurrentData
+          ? 'DATA_SPRIN_ULP_POLRES_LOBAR_EDITABLE.xlsx'
+          : 'Format Pengisian Nama SPRIN ULP Non Organik — Polres Lombok Barat.xlsx';
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Format CSV 60 slot SPRIN ULP berhasil diunduh');
+        showToast(includeCurrentData ? 'Data SPRIN ULP saat ini (.xlsx) berhasil diunduh untuk diedit!' : 'Format kosong Excel (.xlsx) 60 slot berhasil diunduh!');
       }
 
       const btnOpenUlpBulk = document.getElementById('btnOpenUlpBulkModal');
@@ -10631,8 +10952,10 @@
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', () => document.getElementById('ulpBulkModal')?.classList.add('hidden'));
       });
-      const btnDlUlpCsv = document.getElementById('btnDownloadUlpTemplateCsv');
-      if (btnDlUlpCsv) btnDlUlpCsv.addEventListener('click', downloadUlpFormatCsv);
+      const btnDlEmpty = document.getElementById('btnDownloadUlpTemplateXlsxEmpty');
+      if (btnDlEmpty) btnDlEmpty.addEventListener('click', () => downloadUlpFormatXlsx(false));
+      const btnDlFilled = document.getElementById('btnDownloadUlpTemplateXlsxFilled');
+      if (btnDlFilled) btnDlFilled.addEventListener('click', () => downloadUlpFormatXlsx(true));
       const btnClrUlpTxt = document.getElementById('btnClearUlpBulkText');
       if (btnClrUlpTxt) btnClrUlpTxt.addEventListener('click', () => {
         const ta = document.getElementById('ulpBulkTextarea');
@@ -10646,17 +10969,17 @@
         const lbl = document.getElementById('ulpBulkFileLabel');
         if (lbl) lbl.textContent = `File dipilih: ${file.name}`;
         try {
+          let matrix = [];
           if (file.name.toLowerCase().endsWith('.xlsx')) {
             const ab = await file.arrayBuffer();
-            const matrix = await parseUploadedXlsxToRows(ab);
-            processUlpBulkMatrix(matrix);
+            matrix = await parseUploadedXlsxToRows(ab);
           } else {
             const txt = await file.text();
             const lines = txt.split(/\r?\n/).filter(l => l.trim());
             const delim = (lines[0] || '').includes('\t') ? '\t' : ((lines[0] || '').includes(';') ? ';' : ',');
-            const matrix = lines.map(l => parseCsvLineSmart(l, delim));
-            processUlpBulkMatrix(matrix);
+            matrix = lines.map(l => parseCsvLineSmart(l, delim));
           }
+          processUlpBulkMatrix(matrix);
         } catch (err) {
           console.error(err);
           showToast('Gagal membaca file Excel/CSV. Pastikan format tidak terproteksi sandi.', 'error');
@@ -10708,31 +11031,13 @@
 
       const btnApplyUlp = document.getElementById('btnApplyUlpBulk');
       if (btnApplyUlp) btnApplyUlp.addEventListener('click', () => {
-        const roster = piketState.roster || [];
-        let applied = 0;
-        const usedNames = new Set();
-        for (const it of ulpBulkDraftItems) {
-          const p = allData.find(x => x.id === it.matchedId);
-          if (!p) continue;
-          const norm = normalizeBulkName(p.nama);
-          if (usedNames.has(norm)) continue; // cegah nama dobel masuk ke 2 slot sekaligus
-          usedNames.add(norm);
-          const idx = it.targetIdx;
-          if (idx >= 0 && idx < roster.length) {
-            roster[idx] = {
-              ...roster[idx],
-              nama: p.nama,
-              pangkat: p.pangkat,
-              personilId: p.id
-            };
-            applied++;
-          }
+        if (!ulpBulkDraftItems || ulpBulkDraftItems.length === 0) {
+          showToast('Belum ada data untuk diterapkan', 'error');
+          return;
         }
-        if (applied === 0) { showToast('Belum ada nama yang cocok untuk diterapkan', 'error'); return; }
-        savePiketState();
-        renderPiketView();
+        const stats = applyUlpBulkItemsToRoster(ulpBulkDraftItems);
         document.getElementById('ulpBulkModal')?.classList.add('hidden');
-        showToast(`${applied} nama personil berhasil diinput otomatis ke SPRIN ULP!`);
+        showToast(`Berhasil memperbarui ${stats.updatedSlots} slot SPRIN ULP (${stats.matchedNames} cocok 844 personil${stats.manualNames ? `, ${stats.manualNames} manual` : ''})!`);
       });
 
       // === LIVE WITA CLOCK, GREETING & GLOBAL QUICK SEARCH (CTRL+K) ===
