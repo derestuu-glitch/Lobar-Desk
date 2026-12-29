@@ -344,7 +344,7 @@
             <span id="berandaLiveDate" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-200 text-[10px] font-mono font-semibold">Memuat waktu...</span>
           </div>
           <h2 id="berandaGreetingTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">Selamat Datang di LobarDesk</h2>
-          <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">Terhubung real-time antara <strong class="text-white">844 personil aktif</strong>, radar anti-duplikasi lintas SPRIN, peringatan merah <span class="text-rose-300 font-bold">SPRIN Operasi</span>, serta Studio Print Preview dengan TTD &amp; Stempel.</p>
+          <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">Terhubung real-time antara <strong class="text-white"><span class="js-active-personil-count">844</span> personil aktif</strong>, radar anti-duplikasi lintas SPRIN, peringatan merah <span class="text-rose-300 font-bold">SPRIN Operasi</span>, serta Studio Print Preview dengan TTD &amp; Stempel.</p>
         </div>
         <div class="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
           <button type="button" id="btnBerandaQuickSprin" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition">
@@ -1855,7 +1855,7 @@
       <form id="csRowForm" class="p-5 space-y-3 text-sm">
         <input type="hidden" id="csRowIdx" />
         <div id="csDbPickerBox" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-          <div class="text-xs font-bold text-amber-900">Pilih Cepat dari Database 844 Personil Polres Lobar</div>
+          <div class="text-xs font-bold text-amber-900">Pilih Cepat dari Database <span class="js-active-personil-count">844</span> Personil Polres Lobar</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select id="csDbSatfung" class="w-full px-2.5 py-1.5 text-xs border border-amber-300 rounded-lg bg-white"></select>
             <select id="csDbPersonil" class="w-full px-2.5 py-1.5 text-xs border border-amber-300 rounded-lg bg-white"></select>
@@ -1980,7 +1980,7 @@
           </div>
           <div>
             <h3 class="text-sm sm:text-base font-extrabold leading-tight">Upload Format Excel SPRIN ULP &amp; Edit Otomatis Semua Slot</h3>
-            <p class="text-[11px] text-indigo-100 mt-0.5">Mendukung format resmi 7 kolom (NO, SATFUNG/POS, REGU, NAMA, PANGKAT, NRP, KETERANGAN) — langsung membaca semua baris, mencocokkan 844 personil, dan otomatis mengedit SPRIN ULP.</p>
+            <p class="text-[11px] text-indigo-100 mt-0.5">Mendukung format resmi 7 kolom (NO, SATFUNG/POS, REGU, NAMA, PANGKAT, NRP, KETERANGAN) — langsung membaca semua baris, mencocokkan <span class="js-active-personil-count">844</span> personil aktif, dan otomatis mengedit SPRIN ULP.</p>
           </div>
         </div>
         <button type="button" id="btnCloseUlpBulkModal" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2048,7 +2048,7 @@
                 <tr>
                   <th class="py-2 px-2.5 text-left">Slot ULP Tujuan</th>
                   <th class="py-2 px-2.5 text-left">Data File (Satfung / Regu / Nama / Ket)</th>
-                  <th class="py-2 px-2.5 text-left">Hasil Pencocokan Otomatis (844 Personil)</th>
+                  <th class="py-2 px-2.5 text-left">Hasil Pencocokan Otomatis (<span class="js-active-personil-count">844</span> Personil)</th>
                   <th class="py-2 px-2.5 text-center">Status / Peringatan</th>
                   <th class="py-2 px-2 text-center">Hapus</th>
                 </tr>
@@ -2081,7 +2081,7 @@
         <button type="button" id="btnCloseQuickSearch" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">ESC</button>
       </div>
       <div id="quickSearchResults" class="max-h-[60vh] overflow-y-auto p-3 space-y-2 text-xs">
-        <div class="text-center py-8 text-slate-400">Ketik minimal 2 huruf untuk mencari lintas 844 personil dan seluruh SPRIN aktif.</div>
+        <div class="text-center py-8 text-slate-400">Ketik minimal 2 huruf untuk mencari lintas <span class="js-active-personil-count">844</span> personil dan seluruh SPRIN aktif.</div>
       </div>
     </div>
   </div>
@@ -3237,7 +3237,7 @@
 
       const container = document.getElementById('cs-view-jadwal');
       if (doc.docType === 'CALENDAR_X') {
-        let html = `<div class="text-xs text-slate-600">Klik sel tanggal untuk menandai / menghapus <strong>X</strong> (jadwal tugas). Klik <strong>Edit</strong> untuk mengganti perwira dari database 844 personil Polres Lobar.</div>
+        let html = `<div class="text-xs text-slate-600">Klik sel tanggal untuk menandai / menghapus <strong>X</strong> (jadwal tugas). Klik <strong>Edit</strong> untuk mengganti perwira dari database ${getActivePersonilCount()} personil Polres Lobar.</div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-[11px] border-collapse">
           <thead><tr class="bg-slate-900 text-white">
             <th class="py-2 px-2 border border-slate-700">NO</th>
@@ -3329,7 +3329,7 @@
         const bulkPanelHtml = `
           <div class="space-y-2.5">
             <div class="text-[11px] text-slate-600 leading-snug">
-              Tempel daftar nama anggota (bisa <strong>20, 50, 100+ nama sekaligus</strong>, dengan atau tanpa pangkat/nomor). Sistem otomatis mencocokkan ke database 844 personil & menampilkan rekomendasi.
+              Tempel daftar nama anggota (bisa <strong>20, 50, 100+ nama sekaligus</strong>, dengan atau tanpa pangkat/nomor). Sistem otomatis mencocokkan ke database ${getActivePersonilCount()} personil & menampilkan rekomendasi.
             </div>
             <textarea id="qsBulkTextarea" rows="5" placeholder="Contoh tempel langsung (1 baris = 1 nama):&#10;1. AIPDA I MADE SUKARTA&#10;2. BRIPKA AHMAD FAUZI&#10;Budi Santoso&#10;Lalu Hendra&#10;..." class="w-full px-2.5 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-400 focus:border-emerald-500">${escapeHtml(bulkText)}</textarea>
             <div class="flex flex-wrap items-center gap-2">
@@ -6742,7 +6742,21 @@
       t._timer = setTimeout(() => t.classList.add('hidden'), 3000);
     }
 
+    function getActivePersonilCount() {
+      return (Array.isArray(allData) ? allData : []).filter(d => (d.status || 'AKTIF') === 'AKTIF').length;
+    }
+
+    function syncDynamicPersonilCountBadges() {
+      const aktifCount = getActivePersonilCount();
+      const hdr = document.getElementById('headerBadgeCount');
+      if (hdr) hdr.textContent = `${aktifCount} Personil Aktif`;
+      document.querySelectorAll('.js-active-personil-count').forEach(el => {
+        el.textContent = String(aktifCount);
+      });
+    }
+
     function saveData(skipCloud = false) {
+      syncDynamicPersonilCountBadges();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyLogs));
@@ -6922,7 +6936,7 @@
       const jgCount = new Set(filteredData.map(d => d.jabatanGroup)).size;
 
       const aktifCount = allData.filter(d => (d.status || 'AKTIF') === 'AKTIF').length;
-      document.getElementById('headerBadgeCount').textContent = `${aktifCount} Personil Aktif`;
+      syncDynamicPersonilCountBadges();
       document.getElementById('riwayatBadge').textContent = historyLogs.length;
       document.getElementById('kpiTotal').textContent = total;
       document.getElementById('kpiFilteredNote').textContent = total === allData.length ? 'Seluruh kesatuan' : `Dari ${allData.length} total personil`;
@@ -10178,7 +10192,7 @@
       document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
       document.getElementById('btnResetData').addEventListener('click', () => {
         requireAdmin('Reset Data Awal', () => {
-        openConfirmModal('Reset Data Awal', 'Kembalikan seluruh data ke daftar awal PERS LOBAR NOV 2026 (844 personil)? Perubahan lokal akan dihapus.', () => {
+        openConfirmModal('Reset Data Awal', `Kembalikan seluruh data ke daftar awal PERS LOBAR NOV 2026 (${INITIAL_DATA.length} personil)? Perubahan lokal akan dihapus.`, () => {
           try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(HISTORY_STORAGE_KEY); } catch (e) {}
           historyLogs = [];
           allData = INITIAL_DATA.map(d => ({ ...d, status: 'AKTIF' }));
@@ -10708,7 +10722,7 @@
           applyStats = applyUlpBulkItemsToRoster(ulpBulkDraftItems, opts);
           if (!opts.silentToast) {
             const msg = applyStats.matchedNames + applyStats.manualNames > 0
-              ? `Otomatis membaca ${applyStats.totalRead} baris & memperbarui ${applyStats.updatedSlots} slot SPRIN ULP (${applyStats.matchedNames} cocok 844 personil${applyStats.manualNames ? `, ${applyStats.manualNames} manual` : ''})!`
+              ? `Otomatis membaca ${applyStats.totalRead} baris & memperbarui ${applyStats.updatedSlots} slot SPRIN ULP (${applyStats.matchedNames} cocok dari ${getActivePersonilCount()} personil${applyStats.manualNames ? `, ${applyStats.manualNames} manual` : ''})!`
               : `Format terbaca (${applyStats.totalRead} baris slot ULP). Isi kolom NAMA PERSONIL di Excel untuk mengisi nama otomatis.`;
             showToast(msg);
           }
@@ -10763,7 +10777,7 @@
           const persOpts = [
             `<option value="">${hasName ? '-- Simpan Teks Manual / Pilih dari DB --' : '-- Slot Kosong (Pertahankan Nama Lama) --'}</option>`,
             ...(it.candidates || []).map(c => `<option value="${c.id}" ${c.id === it.matchedId ? 'selected' : ''}>★ ${escapeHtml(c.pangkat)} ${escapeHtml(c.nama)} (${escapeHtml(c.satfung)})</option>`),
-            `<option disabled>──────── Semua 844 Personil ────────</option>`,
+            `<option disabled>──────── Semua ${getActivePersonilCount()} Personil ────────</option>`,
             ...activeList.filter(x => !candSet.has(x.id)).map(c => `<option value="${c.id}" ${c.id === it.matchedId ? 'selected' : ''}>${escapeHtml(c.pangkat)} ${escapeHtml(c.nama)} (${escapeHtml(c.satfung)})</option>`)
           ].join('');
 
@@ -10874,7 +10888,7 @@
         const guideRows = [
           ['LANGKAH', 'PELAKSANA', 'KETERANGAN'],
           ['Langkah 1', 'Operator Satfung / Pos', 'Isi kolom D (NAMA PERSONIL) pada tab FORMAT ISIAN SPRIN ULP sesuai baris SATFUNG/POS dan REGU masing-masing. Anda juga dapat mengedit SATFUNG/POS, REGU, PANGKAT, NRP, atau KETERANGAN jika ada perubahan.'],
-          ['Langkah 2', 'Operator Satfung / Pos', 'Mengisi NRP (kolom F) sangat disarankan jika ada nama personil yang mirip agar pencocokan otomatis ke 844 personil aktif 100% akurat.'],
+          ['Langkah 2', 'Operator Satfung / Pos', `Mengisi NRP (kolom F) sangat disarankan jika ada nama personil yang mirip agar pencocokan otomatis ke ${getActivePersonilCount()} personil aktif 100% akurat.`],
           ['Langkah 3', 'Admin Bag Ops / SDM', 'Buka LobarDesk > Tugas & SPRIN > SPRIN ULP > klik "Isi Bulk / Upload Excel & CSV" atau "Import Excel", lalu pilih file .xlsx ini. Sistem langsung membaca seluruh baris & otomatis mengedit SPRIN ULP.']
         ];
         const sheet2Rows = guideRows.map((gr, rIdx) => {
@@ -10934,7 +10948,7 @@
           : 'Format Pengisian Nama SPRIN ULP Non Organik — Polres Lombok Barat.xlsx';
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(includeCurrentData ? 'Data SPRIN ULP saat ini (.xlsx) berhasil diunduh untuk diedit!' : 'Format kosong Excel (.xlsx) 60 slot berhasil diunduh!');
+        showToast(includeCurrentData ? `Data SPRIN ULP saat ini (${roster.length} slot) berhasil diunduh untuk diedit!` : `Format kosong Excel (.xlsx) ${roster.length} slot berhasil diunduh!`);
       }
 
       const btnOpenUlpBulk = document.getElementById('btnOpenUlpBulkModal');
@@ -10945,6 +10959,7 @@
         if (lbl) lbl.textContent = 'Klik untuk pilih file .xlsx / .csv';
         const btnApp = document.getElementById('btnApplyUlpBulk');
         if (btnApp) btnApp.disabled = true;
+        syncDynamicPersonilCountBadges();
         document.getElementById('ulpBulkModal')?.classList.remove('hidden');
         lucide.createIcons();
       });
@@ -11037,7 +11052,7 @@
         }
         const stats = applyUlpBulkItemsToRoster(ulpBulkDraftItems);
         document.getElementById('ulpBulkModal')?.classList.add('hidden');
-        showToast(`Berhasil memperbarui ${stats.updatedSlots} slot SPRIN ULP (${stats.matchedNames} cocok 844 personil${stats.manualNames ? `, ${stats.manualNames} manual` : ''})!`);
+        showToast(`Berhasil memperbarui ${stats.updatedSlots} slot SPRIN ULP (${stats.matchedNames} cocok dari ${getActivePersonilCount()} personil${stats.manualNames ? `, ${stats.manualNames} manual` : ''})!`);
       });
 
       // === LIVE WITA CLOCK, GREETING & GLOBAL QUICK SEARCH (CTRL+K) ===
@@ -11063,6 +11078,7 @@
       setInterval(updateLiveClocks, 1000);
 
       function openQuickSearchModal() {
+        syncDynamicPersonilCountBadges();
         const m = document.getElementById('quickSearchModal');
         const inp = document.getElementById('quickSearchInput');
         if (!m || !inp) return;
