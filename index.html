@@ -2203,12 +2203,15 @@
         { regu: 'REGU II', roman: 'II', label: 'PA SIAGA II', startCode: 'C' },
         { regu: 'REGU III', roman: 'III', label: 'PA SIAGA III', startCode: 'L' }
       ];
-      // Rename any previously saved "PA SIAGA 110 REGU I/II/III" to "PA SIAGA I/II/III"
+      // Rename ANY previously saved "PA SIAGA 110 REGU 1/2/3" or "PA SIAGA 110 REGU I/II/III" to "PA SIAGA I/II/III"
       roster.forEach(r => {
-        const f = String(r.fungsional || '').toUpperCase().trim();
-        for (const t of targets) {
-          if (f === `PA SIAGA 110 ${t.regu}` || f === `PASIAGA 110 ${t.regu}`) {
-            r.fungsional = t.label;
+        const f = String(r.fungsional || '').toUpperCase().replace(/\s+/g, ' ').trim();
+        const mPa = f.match(/^PA\s*SIAGA(?:\s*110)?(?:\s*REGU)?\s*(III|II|I|3|2|1)$/);
+        if (mPa) {
+          const mapR = { '1': 'I', '2': 'II', '3': 'III', 'I': 'I', 'II': 'II', 'III': 'III' };
+          const wanted = `PA SIAGA ${mapR[mPa[1]]}`;
+          if (r.fungsional !== wanted) {
+            r.fungsional = wanted;
             changed = true;
           }
         }
@@ -5074,7 +5077,8 @@
     }
 
     function getAbsenRanges() {
-      const days = getDaysInPiketMonth();
+      if (typeof ensurePiket110PaSiagaSlots === 'function') ensurePiket110PaSiagaSlots(piketState.roster);
+        const days = getDaysInPiketMonth();
       const ranges = [
         { label: 'ABSEN 1-7', titleRange: '(1- 7 ', start: 1, end: 7 },
         { label: 'ABSEN 8-14', titleRange: '(8- 14 ', start: 8, end: 14 },
@@ -5229,6 +5233,7 @@
     }
 
     function renderPiketView() {
+      if (typeof ensurePiket110PaSiagaSlots === 'function' && ensurePiket110PaSiagaSlots(piketState.roster)) { try { localStorage.setItem(PIKET_STORAGE_KEY, JSON.stringify(piketState)); } catch (_) {} }
       renderUlpDuplicateAlert();
       syncPiketWithPersonilDb();
       const strukSel = document.getElementById('piketFilterStruktural');
@@ -5963,6 +5968,101 @@
           zip.file(path, serializer.serializeToString(doc));
         }
 
+        async function createUnderlinedSigStyle() {
+          const stFile = zip.file('xl/styles.xml');
+          if (!stFile) return '67';
+          const stDoc = parser.parseFromString(await stFile.async('string'), 'application/xml');
+          const fontsEl = stDoc.getElementsByTagNameNS(NS, 'fonts')[0];
+          const xfsEl = stDoc.getElementsByTagNameNS(NS, 'cellXfs')[0];
+          if (!fontsEl || !xfsEl) return '67';
+          const xfs = Array.from(xfsEl.getElementsByTagNameNS(NS, 'xf'));
+          const baseXf = xfs[67];
+          if (!baseXf) return '67';
+          const baseFontId = parseInt(baseXf.getAttribute('fontId') || '0', 10);
+          const fonts = Array.from(fontsEl.getElementsByTagNameNS(NS, 'font'));
+          const baseFont = fonts[baseFontId];
+          if (!baseFont) return '67';
+
+          const newFont = baseFont.cloneNode(true);
+          if (newFont.getElementsByTagNameNS(NS, 'u').length === 0) {
+            const uEl = stDoc.createElementNS(NS, 'u');
+            newFont.insertBefore(uEl, newFont.firstChild);
+          }
+          const newFontIdx = fonts.length;
+          fontsEl.appendChild(newFont);
+          fontsEl.setAttribute('count', String(newFontIdx + 1));
+
+          const newXf = baseXf.cloneNode(true);
+          newXf.setAttribute('fontId', String(newFontIdx));
+          newXf.setAttribute('applyFont', '1');
+          const newXfIdx = xfs.length;
+          xfsEl.appendChild(newXf);
+          xfsEl.setAttribute('count', String(newXfIdx + 1));
+
+          zip.file('xl/styles.xml', serializer.serializeToString(stDoc));
+          return String(newXfIdx);
+        }
+
+        const propamUnderlinedStyleIdx = await createUnderlinedSigStyle();
+
+        async function shiftDrawingAnchorsDown(drawingPath, minRowZeroBased, delta, removeFloatingCxn = false) {
+          if (!delta || delta <= 0) return;
+          const dFile = zip.file(drawingPath);
+          if (!dFile) return;
+          const dXml = await dFile.async('string');
+          const dDoc = parser.parseFromString(dXml, 'application/xml');
+          const anchors = Array.from(dDoc.getElementsByTagName('*')).filter(el =>
+            el.localName === 'twoCellAnchor' || el.localName === 'oneCellAnchor'
+          );
+          anchors.forEach(anc => {
+            if (removeFloatingCxn && Array.from(anc.getElementsByTagName('*')).some(el => el.localName === 'cxnSp')) {
+              if (anc.parentNode) anc.parentNode.removeChild(anc);
+              return;
+            }
+            const fromEl = Array.from(anc.children).find(c => c.localName === 'from');
+            const toEl = Array.from(anc.children).find(c => c.localName === 'to');
+            const fromRowEl = fromEl ? Array.from(fromEl.children).find(c => c.localName === 'row') : null;
+            const toRowEl = toEl ? Array.from(toEl.children).find(c => c.localName === 'row') : null;
+            if (!fromRowEl) return;
+            const rFrom = parseInt(fromRowEl.textContent || '0', 10);
+            if (rFrom >= minRowZeroBased) {
+              fromRowEl.textContent = String(rFrom + delta);
+              if (toRowEl) {
+                const rTo = parseInt(toRowEl.textContent || '0', 10);
+                toRowEl.textContent = String(rTo + delta);
+              }
+            }
+          });
+          // Pada sheet JADWAL JAGA (drawing3.xml), hapus garis cxnSp melayang di bawah nama Kabag Ops (karena sudah pakai underline native u="sng" yang selalu presisi)
+          if (drawingPath === 'xl/drawings/drawing3.xml') {
+            const XDR_NS3 = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
+            Array.from(dDoc.documentElement.children).forEach(anc => {
+              if (anc.getElementsByTagNameNS(XDR_NS3, 'cxnSp').length > 0) {
+                anc.parentNode.removeChild(anc);
+              }
+            });
+          }
+
+          zip.file(drawingPath, serializer.serializeToString(dDoc));
+        }
+
+        async function shiftWorkbookPrintAreasDown(delta) {
+          if (!delta || delta <= 0) return;
+          const wbFile = zip.file('xl/workbook.xml');
+          if (!wbFile) return;
+          const wbDoc = parser.parseFromString(await wbFile.async('string'), 'application/xml');
+          Array.from(wbDoc.getElementsByTagNameNS(NS, 'definedName')).forEach(dn => {
+            if (dn.getAttribute('name') !== '_xlnm.Print_Area') return;
+            const txt = dn.textContent || '';
+            if (txt.startsWith('SPRIN!')) return; // Sheet 1 SPRIN tidak berubah jumlah barisnya
+            const updated = txt.replace(/(\$[A-Z]+\$)(\d+)$/, (_, prefix, endRow) => {
+              return prefix + String(parseInt(endRow, 10) + delta);
+            });
+            dn.textContent = updated;
+          });
+          zip.file('xl/workbook.xml', serializer.serializeToString(wbDoc));
+        }
+
         function shiftSheetRowsDown(doc, fromRow, delta) {
           if (!delta || delta <= 0) return;
           const sheetData = doc.getElementsByTagNameNS(NS, 'sheetData')[0];
@@ -6305,6 +6405,7 @@
 
           const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main';
           const isKapolresSheet = (drawingPath === 'xl/drawings/drawing1.xml' || drawingPath === 'xl/drawings/drawing2.xml');
+          const isStyledSignerSheet = isKapolresSheet || (drawingPath === 'xl/drawings/drawing3.xml');
 
           // 2. Update signer Name & Rank+NRP paragraphs cleanly + native underline on Name (centered)
           if (signerName || signerRankNrp) {
@@ -6314,7 +6415,7 @@
               if (pTs.length === 0) continue;
               const fullText = pTs.map(el => el.textContent || '').join('');
               if (/NRP\s*\d{6,}/i.test(fullText) && signerRankNrp) {
-                if (isKapolresSheet) {
+                if (isStyledSignerSheet) {
                   let pPr = Array.from(pNodes[pi].children).find(el => el.localName === 'pPr');
                   if (!pPr) {
                     pPr = dDoc.createElementNS(A_NS, 'a:pPr');
@@ -6333,7 +6434,7 @@
                   const prevTs = Array.from(prevP.getElementsByTagName('*')).filter(el => el.localName === 't');
                   const prevTxt = prevTs.map(el => el.textContent || '').join('').trim();
                   if (prevTxt && !/KEPALA|KABAG|KASI|POLRES/i.test(prevTxt) && signerName) {
-                    if (isKapolresSheet) {
+                    if (isStyledSignerSheet) {
                       let pPrN = Array.from(prevP.children).find(el => el.localName === 'pPr');
                       if (!pPrN) {
                         pPrN = dDoc.createElementNS(A_NS, 'a:pPr');
@@ -6405,7 +6506,7 @@
                 anc.parentNode.removeChild(anc);
                 return;
               }
-              if (drawingPath === 'xl/drawings/drawing2.xml' && hasCxn && frRow === 73) {
+              if (drawingPath === 'xl/drawings/drawing2.xml' && hasCxn && frRow >= 65) {
                 anc.parentNode.removeChild(anc);
                 return;
               }
@@ -6538,6 +6639,7 @@
         applyCustomColAndRowSizes(doc2, layLamp.colNama, layLamp.rowHeight, 7, 6 + lampRows);
         enforceFitToPage(doc2, 1, 0, { left: layLamp.left, right: layLamp.right, top: layLamp.top, bottom: layLamp.bottom });
         saveSheetDoc('xl/worksheets/sheet2.xml', doc2);
+        await shiftDrawingAnchorsDown('xl/drawings/drawing2.xml', 60, extraRosterRows);
 
         // ================= 3. JADWAL JAGA (sheet3.xml) =================
         const doc3 = await loadSheetDoc('xl/worksheets/sheet3.xml');
@@ -6587,14 +6689,15 @@
         applyCustomColAndRowSizes(doc3, layJad.colNama, layJad.rowHeight, 6, 5 + jadRows);
         enforceFitToPage(doc3, 1, 0, { left: layJad.left, right: layJad.right, top: Math.max(parseFloat(layJad.top) || 1.20, 1.20), bottom: layJad.bottom, header: '0.30' }, '14');
         saveSheetDoc('xl/worksheets/sheet3.xml', doc3);
+        await shiftDrawingAnchorsDown('xl/drawings/drawing3.xml', 60, extraRosterRows);
 
         // ================= 4-8. ABSEN 1-7 .. ABSEN 29-31 =================
         const absenSheets = [
-          { file: 'xl/worksheets/sheet4.xml', start: 1, end: 7, titleRange: ' (1- 7 ', isLast: false, sigDateCol: 15, sigRow: 70 },
-          { file: 'xl/worksheets/sheet5.xml', start: 8, end: 14, titleRange: ' (8- 14 ', isLast: false, sigDateCol: 15, sigRow: 70 },
-          { file: 'xl/worksheets/sheet6.xml', start: 15, end: 21, titleRange: ' (15- 21 ', isLast: false, sigDateCol: 15, sigRow: 70 },
-          { file: 'xl/worksheets/sheet7.xml', start: 22, end: 28, titleRange: ' (22- 28 ', isLast: false, sigDateCol: 16, sigRow: 70 },
-          { file: 'xl/worksheets/sheet8.xml', start: 29, end: 31, titleRange: days === 28 ? ' (TIDAK ADA TGL 29-31 ' : (days === 29 ? ' (29 ' : ` (29- ${days} `), isLast: true, sigDateCol: 8, sigRow: 69 }
+          { file: 'xl/worksheets/sheet4.xml', drawingFile: 'xl/drawings/drawing4.xml', start: 1, end: 7, titleRange: ' (1- 7 ', isLast: false, sigDateCol: 15, sigRow: 70 },
+          { file: 'xl/worksheets/sheet5.xml', drawingFile: 'xl/drawings/drawing5.xml', start: 8, end: 14, titleRange: ' (8- 14 ', isLast: false, sigDateCol: 15, sigRow: 70 },
+          { file: 'xl/worksheets/sheet6.xml', drawingFile: 'xl/drawings/drawing6.xml', start: 15, end: 21, titleRange: ' (15- 21 ', isLast: false, sigDateCol: 15, sigRow: 70 },
+          { file: 'xl/worksheets/sheet7.xml', drawingFile: 'xl/drawings/drawing7.xml', start: 22, end: 28, titleRange: ' (22- 28 ', isLast: false, sigDateCol: 16, sigRow: 70 },
+          { file: 'xl/worksheets/sheet8.xml', drawingFile: 'xl/drawings/drawing8.xml', start: 29, end: 31, titleRange: days === 28 ? ' (TIDAK ADA TGL 29-31 ' : (days === 29 ? ' (29 ' : ` (29- ${days} `), isLast: true, sigDateCol: 8, sigRow: 69 }
         ];
 
         for (const cfg of absenSheets) {
@@ -6631,12 +6734,12 @@
           if (cfg.start === 1) {
             setCellStr(docA, abs1SigBase, 15, ttdDateStr);
             setCellStr(docA, abs1SigBase + 2, 15, piketState.ttdJabatan);
-            setCellStr(docA, abs1SigBase + 7, 15, piketState.ttdNama);
+            setCellStr(docA, abs1SigBase + 7, 15, piketState.ttdNama, propamUnderlinedStyleIdx);
             setCellStr(docA, abs1SigBase + 8, 15, piketState.ttdPangkat);
           } else {
             setCellFormula(docA, curSigRow, cfg.sigDateCol, `'ABSEN 1-7'!O${abs1SigBase}`, ttdDateStr, null, true);
             setCellFormula(docA, curSigRow + 2, cfg.sigDateCol, `'ABSEN 1-7'!$O$${abs1SigBase + 2}`, piketState.ttdJabatan, null, true);
-            setCellFormula(docA, curSigRow + 7, cfg.sigDateCol, `'ABSEN 1-7'!$O$${abs1SigBase + 7}`, piketState.ttdNama, null, true);
+            setCellFormula(docA, curSigRow + 7, cfg.sigDateCol, `'ABSEN 1-7'!$O$${abs1SigBase + 7}`, piketState.ttdNama, propamUnderlinedStyleIdx, true);
             setCellFormula(docA, curSigRow + 8, cfg.sigDateCol, `'ABSEN 1-7'!$O$${abs1SigBase + 8}`, piketState.ttdPangkat, null, true);
           }
 
@@ -6702,6 +6805,7 @@
             enforceFitToPage(docA, 1, 0, { left: layAbs.left, right: layAbs.right, top: layAbs.top, bottom: layAbs.bottom }, '14');
           }
           saveSheetDoc(cfg.file, docA);
+          if (cfg.drawingFile) await shiftDrawingAnchorsDown(cfg.drawingFile, 60, extraRosterRows, true);
         }
 
         const outBlob = await zip.generateAsync({
@@ -10978,6 +11082,7 @@
           showToast('Library JSZip belum siap, coba beberapa detik lagi.', 'error');
           return;
         }
+        if (typeof ensurePiket110PaSiagaSlots === 'function' && Array.isArray(piketState.roster)) ensurePiket110PaSiagaSlots(piketState.roster);
         const roster = (piketState.roster && piketState.roster.length > 0) ? piketState.roster : INITIAL_PIKET_ROSTER;
         const xmlEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
